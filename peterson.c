@@ -76,3 +76,36 @@ int main(int argc, char *argv[]) {
         munmap(s, sizeof(*s));
         return 1;
     }
+
+    pid_t pid = fork();
+
+    if (pid < 0) {
+        perror("fork");
+        munmap(s, sizeof(*s));
+        return 1;
+    }
+
+    if (pid == 0) {
+        process(s, 1, use_peterson);
+        _exit(0);
+    }
+
+    process(s, 0, use_peterson);
+
+    int status;
+
+    if (waitpid(pid, &status, 0) < 0 ||
+        !WIFEXITED(status) ||
+        WEXITSTATUS(status) != 0) {
+        fprintf(stderr, "Child process failed.\n");
+        munmap(s, sizeof(*s));
+        return 1;
+    }
+
+    printf("Expected: %d\n", 2 * ITERATIONS);
+    printf("Actual: %d\n", atomic_load(&s->counter));
+
+    munmap(s, sizeof(*s));
+
+    return 0;
+}
