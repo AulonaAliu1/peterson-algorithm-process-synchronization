@@ -30,3 +30,20 @@ void enter_region(SharedData *s, int i) {
 void leave_region(SharedData *s, int i) {
     atomic_store(&s->flag[i], false);
 }
+void process(SharedData *s, int i, bool use_peterson) {
+    for (int k = 0; k < ITERATIONS; k++) {
+
+        if (use_peterson)
+            enter_region(s, i);
+
+    
+        int value = atomic_load_explicit(
+            &s->counter, memory_order_relaxed);
+
+        atomic_store_explicit(
+            &s->counter, value + 1, memory_order_relaxed);
+
+        if (use_peterson)
+            leave_region(s, i);
+    }
+}
