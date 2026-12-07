@@ -47,3 +47,32 @@ void process(SharedData *s, int i, bool use_peterson) {
             leave_region(s, i);
     }
 }
+int main(int argc, char *argv[]) {
+
+    bool use_peterson = !(argc > 1 &&
+        strcmp(argv[1], "--without") == 0);
+
+    SharedData *s = mmap(
+        NULL, sizeof(*s),
+        PROT_READ | PROT_WRITE,
+        MAP_SHARED | MAP_ANONYMOUS, -1, 0
+    );
+
+    if (s == MAP_FAILED) {
+        perror("mmap");
+        return 1;
+    }
+
+    atomic_init(&s->flag[0], false);
+    atomic_init(&s->flag[1], false);
+    atomic_init(&s->turn, 0);
+    atomic_init(&s->counter, 0);
+
+    if (!atomic_is_lock_free(&s->flag[0]) ||
+        !atomic_is_lock_free(&s->flag[1]) ||
+        !atomic_is_lock_free(&s->turn) ||
+        !atomic_is_lock_free(&s->counter)) {
+        fprintf(stderr, "Lock-free atomics required.\n");
+        munmap(s, sizeof(*s));
+        return 1;
+    }
