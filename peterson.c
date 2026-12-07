@@ -24,7 +24,6 @@ void enter_region(SharedData *s, int i) {
 
     while (atomic_load(&s->flag[j]) &&
            atomic_load(&s->turn) == j) {
-        // Busy waiting
     }
 }
 
