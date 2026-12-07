@@ -15,3 +15,18 @@ typedef struct {
     atomic_int turn;
     atomic_int counter;
 } SharedData;
+
+void enter_region(SharedData *s, int i) {
+    int j = 1 - i;
+
+    atomic_store(&s->flag[i], true);
+    atomic_store(&s->turn, j);
+
+    while (atomic_load(&s->flag[j]) &&
+           atomic_load(&s->turn) == j) {
+    }
+}
+
+void leave_region(SharedData *s, int i) {
+    atomic_store(&s->flag[i], false);
+}
